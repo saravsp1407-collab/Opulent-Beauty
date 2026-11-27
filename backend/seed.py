@@ -1,7 +1,7 @@
 """
-seed.py - Carrega no banco os 10 categorias e 51 produtos que já existem
-no seu site (script/dados.js), mantendo os MESMOS ids (as fotos do site
-dependem deles). Este script apenas LÊ o dados.js; não altera nada nele.
+seed.py - Carrega no banco as 10 categorias e os 51 produtos iniciais
+(backend/dados_iniciais.json), mantendo os MESMOS ids (as fotos do site
+dependem deles). O site NÃO lê mais esse arquivo: ele busca tudo na API.
 
 Uso (dentro da pasta backend):
     python seed.py             -> carrega os dados se o banco estiver vazio
@@ -16,22 +16,15 @@ from database import criar_tabelas
 from dao import CategoriaDAO, ProdutoDAO
 from models import Categoria, Produto
 
-ARQUIVO_DADOS = os.path.join(database.PASTA_BACKEND, "..", "script", "dados.js")
-
-
-def ler_lista_js(texto, nome):
-    """dados.js escreve 'const nome = [ ... ];' em formato igual ao JSON."""
-    marcador = f"const {nome} = "
-    inicio = texto.index(marcador) + len(marcador)
-    lista, _ = json.JSONDecoder().raw_decode(texto[inicio:])
-    return lista
+ARQUIVO_DADOS = os.path.join(database.PASTA_BACKEND, "dados_iniciais.json")
 
 
 def carregar(caminho_dados=ARQUIVO_DADOS):
     with open(caminho_dados, "r", encoding="utf-8") as arquivo:
         texto = arquivo.read()
-    categorias = ler_lista_js(texto, "categorias")
-    produtos = ler_lista_js(texto, "produtos")
+    dados = json.loads(texto)
+    categorias = dados["categorias"]
+    produtos = dados["produtos"]
 
     categoria_dao = CategoriaDAO()
     produto_dao = ProdutoDAO()
